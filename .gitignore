@@ -3,4 +3,8 @@ __pycache__/
 *.blend
 *.blend1
 *.fbx
+*.wav
+*.mp3
+*.ogg
+*.m4a
 storybook_characters/motions/

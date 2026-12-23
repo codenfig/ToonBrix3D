@@ -164,8 +164,7 @@ def cap(name,material,peak=True):
 
 def accessories(key):
     import bpy
-    if key=='BOY':
-        o=c.build_umbrella();o['sb_held_prop']=True;return
+    if key=='BOY': return
     if key=='GIRL':
         glow=c.mat('Enchanted scarf',(.08,.68,.53),.55)
         p=glow.node_tree.nodes.get('Principled BSDF');p.inputs['Emission Color'].default_value=(.04,.62,.40,1);p.inputs['Emission Strength'].default_value=.7
@@ -178,47 +177,16 @@ def accessories(key):
         strand('Spectacle bridge',[(-.022,-.34,1.58),(0,-.35,1.60),(.022,-.34,1.58)],.009,c.button,'head',c.prop)
     elif key=='LIGHT':
         cap('Keeper cap',c.yellow)
-        prior=set(c.prop.objects);root=new_prop('Lantern | carry root')
-        brass=c.mat('Lantern bronze',(.38,.21,.053),.31,.65)
-        glass=c.mat('Lantern warm glow',(1,.68,.18),.3);p=glass.node_tree.nodes.get('Principled BSDF');p.inputs['Emission Color'].default_value=(1,.45,.07,1);p.inputs['Emission Strength'].default_value=1.7
-        ell('Lantern light',(1.08,0,.79),(.10,.10,.16),glass,col=c.prop)
-        for z in [.63,.96]: ell('Lantern cap',(1.08,0,z),(.14,.14,.04),brass,col=c.prop)
-        for i in range(6):
-            a=i*pi/3;x=1.08+.115*cos(a);y=.115*sin(a)
-            strand('Lantern frame',[(x,y,.66),(x,y,.93)],.012,brass,col=c.prop)
-        ring('Lantern handle',(1.08,0,1.0),.10,.10,.013,brass,col=c.prop);group_prop(root,prior)
     elif key=='FISH':
         cap('Fisherman knit cap',c.yellow,False)
-        prior=set(c.prop.objects);root=new_prop('Bucket | carry root')
-        # Open bucket: separate outer and inner rows, joined at rim and bottom.
-        m=c.mat('Weathered bucket',(.31,.41,.43),.45,.45)
-        c.tube('Bucket',[(.48,1.10,0,.12,.12),(.50,1.10,0,.13,.13),(.75,1.10,0,.17,.17),(.77,1.10,0,.17,.17),(.77,1.10,0,.15,.15),(.53,1.10,0,.108,.108)],'Z',m,None,c.prop,sub=0)
-        ring('Bucket handle',(1.10,0,.75),.17,.17,.010,c.metal,col=c.prop)
-        group_prop(root,prior)
     elif key=='BAKER':
         apron(True)
         ell('Baker toque band',(0,0,1.82),(.25,.19,.075),c.white,'head',c.prop)
         for a in range(6):
             t=a*pi/3;ell('Toque puff',(.125*cos(t),.095*sin(t),1.91),(.137,.12,.12),c.white,'head',c.prop)
-    elif key=='KID':
-        prior=set(c.prop.objects);root=new_prop('Magnifying glass | carry root')
-        ring('Magnifying rim',(1.08,0,1.09),.145,.145,.018,c.button,col=c.prop)
-        strand('Magnifier grip',[(1.08,0,.94),(1.08,0,.70)],.035,c.hair,col=c.prop)
-        lens=c.mat('Magnifier blue glass',(.18,.55,.68),.14)
-        p=lens.node_tree.nodes.get('Principled BSDF');p.inputs['Transmission Weight'].default_value=.75
-        ell('Magnifier lens',(1.08,0,1.09),(.13,.012,.13),lens,col=c.prop)
-        group_prop(root,prior)
+    elif key=='KID': return
     elif key=='POST':
         cap('Postal cap',c.yellow)
-        prior=set(c.prop.objects);root=new_prop('Letter satchel | carry root')
-        leather=c.mat('Satchel leather',(.29,.105,.035),.55)
-        box('Satchel body',(1.10,0,.77),(.21,.09,.16),leather,col=c.prop,bevel=.04)
-        box('Satchel flap',(1.10,-.08,.84),(.21,.035,.085),c.amber,col=c.prop,bevel=.02)
-        ring('Satchel strap',(1.10,0,.94),.18,.20,.018,leather,col=c.prop)
-        for i in range(3):
-            box('Envelope',(1.02+i*.075,-.005,.94+i*.025),(.056,.016,.075),c.white,col=c.prop,bevel=.004)
-            strand('Envelope fold',[(.97+i*.075,-.024,.96+i*.025),(1.02+i*.075,-.024,.925+i*.025),(1.07+i*.075,-.024,.96+i*.025)],.003,c.amber,col=c.prop)
-        group_prop(root,prior)
     elif key=='GIANT':
         leaf=c.mat('Crown leaves',(.08,.35,.13),.74);petal=c.mat('Crown petals',(.92,.36,.32),.55)
         ring('Flower crown',(0,-.01,1.80),.258,.225,.018,leaf,'head',c.prop,'XY')

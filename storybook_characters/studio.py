@@ -108,8 +108,8 @@ class SB_OT_frame(bpy.types.Operator):
     bl_idname='storybook.frame';bl_label='Frame Character'
     all_cast:BoolProperty(default=False)
     def execute(self,context):
-        from . import selected_rig
-        rigs=cast_rigs(context) if self.all_cast else [selected_rig(context)]
+        from . import selected_rigs
+        rigs=cast_rigs(context) if self.all_cast else selected_rigs(context)
         if not rigs or not rigs[0] or not frame(context,rigs):
             self.report({'WARNING'},'No character to frame');return {'CANCELLED'}
         return {'FINISHED'}
@@ -200,4 +200,4 @@ class SB_OT_snap_prop(bpy.types.Operator):
         context.view_layer.update()
         return {'FINISHED'}
 
-CLASSES=(SB_OT_frame,SB_OT_clean_view,SB_OT_play,SB_OT_grip,SB_OT_expression,SB_OT_snap_prop)
+CLASSES=(SB_OT_frame,SB_OT_clean_view,SB_OT_play,SB_OT_grip,SB_OT_expression)

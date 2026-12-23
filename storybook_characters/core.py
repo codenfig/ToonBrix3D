@@ -51,7 +51,7 @@ def finish(o, name, material, col, zone=None, smooth=True):
 
 def ell(name, loc, scale, material, zone=None, col=None, rot=None):
     # Direct mesh creation avoids expensive global operator/depsgraph updates.
-    u,v=(12,8) if LITE and max(scale)<.085 else (16,10) if LITE and max(scale)<.26 else (24,16)
+    u,v=(12,8) if LITE and max(scale)<.085 else (16,10) if LITE and max(scale)<.26 else (32,22)
     verts=[(0,0,scale[2])]
     for j in range(1,v):
         th=pi*j/v

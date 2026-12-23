@@ -1,43 +1,22 @@
-# ToonBrix3D — Storybook Characters v1.4
+# ToonBrix3D — Storybook Characters v1.7.0
 
-One installable Blender add-on for twelve original stylized procedural characters,
-nine actual Rigify humanoid rigs, three custom anthropomorphic animal rigs, body
-motion retargeting, facial shape keys, separate props and demonstration animations.
-
-**Motion upgrade:** optional creation of reusable native Blender Actions for every bundled clip on the selected rig. Private motion-enabled build supports 28 clips; public version retains FBX import without user motion data.
-
-**Lite geometry:** default generation mode uses fewer polygons and consolidated static meshes while preserving all rigs and facial controls. Full Detail mode remains available. See validation for measured reductions.
-
-**Studio upgrade:** character thumbnails, auto-framing, clean viewport toggle, six pose/animation presets, in-place motion, facial controls, 20 independently articulated digit bones per humanoid and left-hand prop snap.
-
-**Visual foundation:** sculpted faces and layered hair, tailored clothing details, visible fingers,
-procedural materials, open hood and leather backpack for Shy Boy, and modeled animal tufts.
-A new generation is required to see the updated meshes. See the [art direction notes](storybook_characters/ART_DIRECTION.md).
+An original stylized Blender character studio: 12 editable procedural characters, prebuilt FK rigs, facial controls, animation presets, optional advanced Rigify generation, and music-driven choreography.
 
 ## Install
-Download [dist/storybook_characters.zip](dist/storybook_characters.zip). In Blender 4.3+
-use Preferences > Add-ons > Install from Disk, enable Storybook Characters and Rigify,
-then open the 3D Viewport sidebar (N) > Storybook. Generate one character or all twelve.
+Download [dist/storybook_characters.zip](dist/storybook_characters.zip). In Blender 4.3+, use Preferences > Add-ons > Install from Disk, enable Storybook Characters, and open the 3D View sidebar (N) > Storybook. Select one or check multiple characters. Choose Lightweight for smooth playback or Enhanced for higher-detail meshes and materials. Keep Prebuilt assets enabled. Save before generating; generation has no automatic undo.
 
-Read the [user guide](storybook_characters/README.md) and
-[validation report](storybook_characters/VALIDATION.md).
+## Music Dance
+Select rigs, choose a local WAV or MP3, and create synchronized dances. Automatic beat/onset detection estimates tempo and energy; individual choreography gives each dancer a distinct phrase pattern. Group mode shares a pattern. The public package uses procedural groove, party and soft sway by default. An optional local sampled dance library can be retimed to musical phrases; no third-party motion data or user audio is redistributed. The public release falls back to procedural dance if no compatible local clips exist. PCM WAV needs no external decoder; automatic MP3 requires locally installed FFmpeg. Manual BPM can use the sound strip duration.
 
-## Source and package
-- `storybook_characters/`: installable add-on source
-- `build_zip.py`: deterministic file selection and ZIP validation
-- `test_pack.py`: Blender headless cast generation tests
+See [music guide](storybook_characters/MUSIC_DANCE.md), [user guide](storybook_characters/README.md), and [validation](storybook_characters/VALIDATION.md).
 
+## Build from source
+The distribution includes both prebuilt original character libraries. To regenerate those from source:
 ```bash
+blender -b --factory-startup --python-exit-code 1 --python bake_cast.py -- SAFE
+blender -b --factory-startup --python-exit-code 1 --python bake_cast.py -- FULL
 python build_zip.py dist/storybook_characters.zip
 blender -b --factory-startup --python-exit-code 1 --python test_pack.py
 ```
 
-The public source and ZIP deliberately do not redistribute the user's supplied FBX
-animations or normalized motion samples. The add-on includes a Mixamo FBX motion
-importer/retargeter, so users can apply locally owned FBX clips.
-The motion-enabled private build can be generated with `--motions` using local
-`storybook_characters/motions/*.json.gz` data from the motion sampler.
-
-This is a procedural animation prototype; the meshes and skin weights need
-production polish, and retargeting is body-only with no foot locking, automatic finger motion retargeting
-or facial lip sync.
+The optional private build flag `--motions` includes locally owned normalized clips under `storybook_characters/motions/*.json.gz`. Do not redistribute third-party files without permission. Published source and distribution exclude all user songs, FBX source files, normalized motion samples and personal demo projects. The models are procedural prototypes, not hand-sculpted production assets. Music timing is estimated; foot locking and motion-capture-level choreography are not implemented. Linux background testing does not establish interactive macOS stability.

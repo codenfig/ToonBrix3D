@@ -61,7 +61,7 @@ def g(x,z,cx,cz,sx,sz):return exp(-((x-cx)/sx)**2-((z-cz)/sz)**2)
 def face_shape(key):
     # Smooth cranium, tapering chin and integrated cheek, nose and socket relief.
     elder=key in {'SHOP','LIGHT','FISH'}
-    rx=.276*(1.045 if key in {'GIANT','BAKER'} else 1);rz=.284;cy=-.075;cz=1.565
+    rx=.276*{'GIANT':1.055,'BAKER':1.06,'SHOP':1.025,'GIRL':.97,'KID':.97,'LIGHT':.97,'FISH':1.025}.get(key,1);rz=.284;cy=-.075;cz=1.565
     def rad(z):return sqrt(max(0,1-((z-cz)/rz)**2))
     def taper(z):return .90+.10*max(0,min(1,(z-1.30)/.22))
     def relief(x,z):
@@ -124,6 +124,15 @@ def face_shape(key):
         for i in range(2):
             x=side*(.018+i*.013);z=1.482
             c.ell('Nostril',(x,front(x,z)-.002,z),(.004,.002,.003),c.mouth,'head')
+    if not c.LITE and elder:
+        crease=c.mat('Warm facial crease',tuple(v*.76 for v in base),.63)
+        for side in (-1,1):
+            for j in range(2):
+                pts=[]
+                for i in range(5):
+                    t=i/4;x=side*(.165+.023*t);z=1.541-j*.013-.013*t
+                    pts.append((x,front(x,z)-.003,z))
+                sweep('Soft age crease',pts,.0025,.002,crease,taper=True)
     smile=-.010 if key=='FISH' else .022 if key in {'BAKER','GIANT','KID'} else .014
     points=[(.066*t,front(.066*t,1.447+smile*t*t)-.004,1.447+smile*t*t) for t in [-1,-.75,-.5,0,.5,.75,1]]
     sweep('Mouth',points,.005,.004,c.mouth,taper=False)
@@ -222,7 +231,6 @@ def details(key):
             roundbox('Pocket flap',(s*.138,-.192,.816),(.090,.015,.025),c.yellow,'torso',bevel=.013)
             c.ell('Pocket snap',(s*.138,-.210,.806),(.010,.006,.010),c.button,'torso')
             c.line('Pocket top stitching',[(s*.138-.074,-.201,.82),(s*.138+.074,-.201,.82)],.0028,c.amber,c.body,'torso')
-        backpack()
     elif key in {'SHOP','BAKER'}:
         roundbox('Apron utility pocket',(.075,-.211,.752),(.088,.012,.062),c.yellow_light,'torso',c.prop,.015)
         c.line('Apron pocket seam',[(-.007,-.229,.799),(.153,-.229,.799)],.004,c.amber,c.prop,'torso')
@@ -254,10 +262,50 @@ def refine(key):
         surface(mat,scale,strength,dist,var)
     c.skin.node_tree.nodes.get('Principled BSDF').inputs['Subsurface Weight'].default_value=.07
     if key in {'DOG','CAT','OWL'}:
-        animal_detail(key);return
+        animal_detail(key)
+        if not c.LITE:premium_finish(key)
+        return
     remove_prefix(('Face','Cheek','Ear','Eye white','Iris','Pupil','Eye sparkle','Worried brow','Brow','Button nose','Nose','Small shy smile','Mouth','Hair base','Hair tuft','Hair cap','Hair silhouette','Braided side','Braid segment','Side swept fringe','Beard','Moustache','Sideburn'),'head')
     if key=='BOY':remove_prefix(('Hood','Hood lining'),'head');hood()
     eye_colors={'GIRL':(.16,.30,.18),'SHOP':(.15,.24,.29),'LIGHT':(.10,.20,.27),'FISH':(.20,.16,.08),'KID':(.24,.12,.07),'GIANT':(.28,.18,.07),'POST':(.12,.23,.20)}
     if key in eye_colors:
         c.iris.diffuse_color=(*eye_colors[key],1);c.iris.node_tree.nodes.get('Principled BSDF').inputs['Base Color'].default_value=(*eye_colors[key],1)
     face_shape(key);hair(key);fingers();details(key)
+    if not c.LITE: premium_finish(key)
+
+def premium_finish(key):
+    """Fine materials and restrained sewn details on the higher-resolution library."""
+    p=c.iris.node_tree.nodes.get('Principled BSDF')
+    rgb=tuple(p.inputs['Base Color'].default_value[:3])
+    nt=c.iris.node_tree
+    noise=nt.nodes.new('ShaderNodeTexNoise');noise.inputs['Scale'].default_value=12
+    noise.inputs['Detail'].default_value=3
+    ramp=nt.nodes.new('ShaderNodeValToRGB')
+    ramp.color_ramp.elements[0].color=(*(v*.50 for v in rgb),1)
+    ramp.color_ramp.elements[1].color=(*(min(1,v*1.65+.025) for v in rgb),1)
+    nt.links.new(noise.outputs['Fac'],ramp.inputs[0]);nt.links.new(ramp.outputs['Color'],p.inputs['Base Color'])
+    p.inputs['Coat Weight'].default_value=.24;p.inputs['Coat Roughness'].default_value=.14
+    c.white.node_tree.nodes.get('Principled BSDF').inputs['Coat Weight'].default_value=.15
+    if key in {'DOG','CAT','OWL'}:
+        if key=='OWL':
+            # Feather accents remain head/wing weighted rather than independent objects.
+            for side in (-1,1):
+                for j in range(3):
+                    x=side*(.07+j*.045)
+                    sweep('Facial feather detail',[(x,-.306,1.47),(x+side*.022,-.318,1.45),(x+side*.042,-.296,1.43)],.012,.009,c.hair,'head')
+        return
+    # Small double seams and cuff details on the tailored clothes.
+    for sid,side in [('L',1),('R',-1)]:
+        for j in range(2):
+            x=side*(.68+j*.012)
+            pts=[(x,.073*cos(i*pi/16),1.17+.073*sin(i*pi/16)) for i in range(33)]
+            c.line('Cuff topstitch '+sid,pts,.0018,c.yellow_light,c.body,'forearm.'+sid)
+        for j in range(3):
+            # Rubber tread relief along the outer sole.
+            y=-.145+j*.055
+            c.ell('Sole tread '+sid,(side*.253,y,.035),(.015,.019,.012),c.sole,'foot.'+sid)
+    if key=='BOY':
+        # Raincoat has a subtle clear protective finish, not metallic plastic.
+        p=c.yellow.node_tree.nodes.get('Principled BSDF');p.inputs['Coat Weight'].default_value=.24;p.inputs['Coat Roughness'].default_value=.29
+    else:
+        c.yellow.node_tree.nodes.get('Principled BSDF').inputs['Sheen Weight'].default_value=.23

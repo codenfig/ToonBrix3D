@@ -115,18 +115,20 @@ def apply(context,rig,data):
 class SB_OT_apply(bpy.types.Operator):
     bl_idname='storybook.apply_motion';bl_label='Apply Selected Motion';bl_options={'REGISTER','UNDO'}
     all_characters:BoolProperty(default=False)
+    selected_characters:BoolProperty(default=False)
     @classmethod
     def poll(cls,context):
         from . import selected_rig
         return selected_rig(context) is not None and context.scene.sb_motion not in ('','NONE')
     def execute(self,context):
-        from . import selected_rig
+        from . import selected_rig, selected_rigs
         try:
             key=context.scene.sb_motion
             path=MOTION_DIR/(key+'.json.gz')
             if not path.is_file():raise ValueError('Motion clip unavailable')
             data=read_clip(path)
-            targets=[o for o in context.scene.objects if o.type=='ARMATURE' and 'sb_character' in o] if self.all_characters else [selected_rig(context)]
+            targets=[o for o in context.scene.objects if o.type=='ARMATURE' and 'sb_character' in o] if self.all_characters else selected_rigs(context) if self.selected_characters else [selected_rig(context)]
+            if not targets:raise ValueError('No selected rigs')
             for rig in targets:apply(context,rig,data)
             self.report({'INFO'},f'Applied {data["name"]} to {len(targets)} character(s)');return {'FINISHED'}
         except Exception as e:self.report({'ERROR'},str(e));return {'CANCELLED'}
