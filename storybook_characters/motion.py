@@ -8,6 +8,7 @@ from bpy.props import StringProperty, BoolProperty
 MOTION_DIR=Path(__file__).parent/'motions'
 BONES=['Hips','Spine','Spine1','Spine2','Neck','Head']+[s+b for s in ('Left','Right') for b in ('Shoulder','Arm','ForeArm','Hand','UpLeg','Leg','Foot','ToeBase')]
 _cache_items=[]
+def clip_count():return sum(1 for _ in MOTION_DIR.glob("*.json.gz"))
 def clip_items(self,context):
     global _cache_items
     _cache_items=[(p.stem.removesuffix('.json'),p.stem.removesuffix('.json').replace('_',' '),'Bundled body motion') for p in sorted(MOTION_DIR.glob('*.json.gz'))]
@@ -145,3 +146,51 @@ class SB_OT_import(bpy.types.Operator,ImportHelper):
             data=extract(context,self.filepath)
             active(rig);apply(context,rig,data);return {'FINISHED'}
         except Exception as e:self.report({'ERROR'},str(e));return {'CANCELLED'}
+
+
+class SB_OT_bake_library(bpy.types.Operator):
+    bl_idname='storybook.bake_library';bl_label='Create All Actions for Selected Rig'
+    bl_description='Optional: generate separate reusable Action datablocks for this rig only; may increase scene size'
+    bl_options={'REGISTER','UNDO'}
+    @classmethod
+    def poll(cls,context):
+        from . import selected_rig
+        return selected_rig(context) is not None and clip_count()>0
+    def invoke(self,context,event):
+        return context.window_manager.invoke_confirm(self,event)
+    def execute(self,context):
+        from . import selected_rig, reset, studio
+        r=selected_rig(context);scene=context.scene
+        ad=r.animation_data_create();old_action=ad.action
+        old_slot=getattr(ad,'action_slot',None)
+        old_range=(scene.frame_start,scene.frame_end,scene.frame_current,scene.frame_subframe)
+        old_pose={b.name:(b.rotation_mode,b.matrix_basis.copy()) for b in r.pose.bones}
+        old_face={p:r[p] for p in studio.FACE_PROPS if p in r}
+        old_ik={(b.name,k):b[k] for b in r.pose.bones for k in b.keys() if k in ('IK_FK','IK-FK')}
+        count=0
+        try:
+            for path in sorted(MOTION_DIR.glob('*.json.gz')):
+                data=read_clip(path)
+                a=apply(context,r,data)
+                a['sb_library_clip']=path.stem.removesuffix('.json')
+                a['sb_library_rig']=r.name
+                a['sb_library_in_place']=bool(scene.sb_in_place)
+                count+=1
+            self.report({'INFO'},f'Created {count} reusable motion Actions for {r.name}')
+            return {'FINISHED'}
+        except Exception as e:
+            self.report({'ERROR'},f'Stopped after {count} actions: {e}')
+            return {'CANCELLED'}
+        finally:
+            reset(r)
+            r.animation_data.action=old_action
+            if old_action and old_slot is not None:
+                try:r.animation_data.action_slot=old_slot
+                except (TypeError,RuntimeError,AttributeError):pass
+            for b in r.pose.bones:
+                mode,matrix=old_pose[b.name];b.rotation_mode=mode;b.matrix_basis=matrix
+            for p,val in old_face.items():r[p]=val
+            for (name,key),val in old_ik.items():r.pose.bones[name][key]=val
+            scene.frame_start,scene.frame_end=old_range[:2]
+            scene.frame_set(old_range[2],subframe=old_range[3])
+            r.update_tag();context.view_layer.update()

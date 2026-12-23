@@ -1,8 +1,10 @@
-# ToonBrix3D — Storybook Characters v1.3
+# ToonBrix3D — Storybook Characters v1.4
 
 One installable Blender add-on for twelve original stylized procedural characters,
 nine actual Rigify humanoid rigs, three custom anthropomorphic animal rigs, body
 motion retargeting, facial shape keys, separate props and demonstration animations.
+
+**Motion upgrade:** optional creation of reusable native Blender Actions for every bundled clip on the selected rig. Private motion-enabled build supports 28 clips; public version retains FBX import without user motion data.
 
 **Lite geometry:** default generation mode uses fewer polygons and consolidated static meshes while preserving all rigs and facial controls. Full Detail mode remains available. See validation for measured reductions.
 

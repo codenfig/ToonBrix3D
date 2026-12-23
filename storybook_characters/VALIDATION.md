@@ -50,3 +50,10 @@ editable and body-only. Motion extraction does not redistribute source FBX files
 
 ## v1.3 Lite mode
 Blender 4.3.2, separate clean background processes, all twelve characters with fallback/custom FK. Full vs Lite: 1324/555 mesh objects, 432518/140598 base vertices, 502884/146304 evaluated faces, 20.51/11.95 s generation, 4586744/2706852 bytes compressed .blend. All deform weights normalized and blink tested on every character in both modes. Lite Shy Boy generated with Rigify, finger deformation, umbrella snap/detach and Rumba animation Action passed. The initial evaluated-mesh consolidation experiment crashed; replaced by raw-mesh merge of modifier-free static objects, which passed. Full mode unchanged except for optional quality selection. Not a measured FPS/GPU benchmark; interactive macOS Blender 4.5.16 remains unverified. Full-style visual fidelity is not guaranteed for simplified meshes.
+
+## v1.4 motion regression (Blender 4.3.2, Linux headless)
+- 14 newly supplied FBX clips sampled with all 22 recognized body joints at 30 fps. Earlier 14 retained; all 28 payloads validated.
+- All 14 new clips tested on every one of the 12 Lite cast rigs (9 fallback FK humanoids and 3 custom FK animals): 168/168 action-creation and pose-change checks passed.
+- All 14 new clips tested again on a newly generated Lite Shy Boy Rigify rig: 14/14 passed.
+- The tests check native Action creation, frame range and varying joint rotations; they do not certify polished contacts, foot locking, prop interaction, or believable quadruped motion.
+- Installed private v1.4 ZIP in a clean profile; selected Running, created all 28 reusable Actions for fallback Shy Boy, verified distinct clip tags and fake-user persistence, restored original action and frame range, and disabled/re-enabled add-on successfully.

@@ -1,4 +1,4 @@
-# Storybook Characters / ToonBrix3D v1.3
+# Storybook Characters / ToonBrix3D v1.4
 
 An offline procedural Blender character add-on. It generates editable meshes, materials,
 rigs and accessories in your existing scene; it does not use 3D images as meshes,
@@ -125,3 +125,11 @@ Lite reduces primitive/sweep resolutions, garment subdivision, and microtexture 
 Independent held prop roots, digit bones, facial shapes, Rigify/custom FK, and animation retargeting remain available. Umbrella cloth is a single surface without thickness in Lite.
 Lite is a generation setting, not an automatic destructive converter for existing characters. Open a fresh scene or hide the existing cast and regenerate. For the fastest viewport, optionally disable Rigify and use fallback FK, turn off viewport overlays and use Solid shading.
 Measured in two clean Blender 4.3.2 headless sessions, full cast using identical fallback/custom FK options: 1324 → 555 mesh objects; 502884 → 146304 evaluated faces; 432518 → 140598 base vertices; 20.51 → 11.95 seconds generation; compressed .blend 4586744 → 2706852 bytes. Timings are machine-specific, not measured interactive FPS. Rigify overhead remains in both modes when enabled.
+
+## v1.4 Motion library upgrade
+The private motion-enabled build has 28 clip payloads (14 prior plus 14 new). The public ZIP intentionally does not redistribute user-provided animation data.
+- Select a Storybook rig or weighted mesh, choose a clip in Motion Library, and click Apply Selected Motion. Apply Motion to All Cast creates a separate native Action on every character. Play/Pause previews it.
+- Optional **Create All Actions for Selected Rig** creates one reusable native Action per bundled clip for the selected character only. These actions are kept as fake-user datablocks and can be selected from the Dope Sheet > Action Editor. The active action, scene frame range and current frame are restored. Repeating the operation creates new Actions; use only when needed because it increases memory and .blend size.
+- All sampled motion is body-joint retargeting, not machine-learning training. Root motion is preserved unless In-place root motion is checked (only horizontal translation removed).
+- Climbing, jumping, getting up, shoves and seated control motions carry source joint and root motion but do not create walls, ladders, physical impact objects, vehicles, or hand/foot contact IK. Manually align props and environment and correct collisions/contacts in animation.
+- Animals are stylized bipeds; human-source clips can be applied but are not native animal locomotion.

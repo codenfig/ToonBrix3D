@@ -1,5 +1,5 @@
 """Storybook Characters | one-click original procedural cast."""
-bl_info={"name":"Storybook Characters","author":"ToonBrix3D","version":(1,3,0),"blender":(4,3,0),"location":"3D View > Sidebar > Storybook","description":"Generate twelve rigged storybook characters and retarget body motions","category":"Animation"}
+bl_info={"name":"Storybook Characters","author":"ToonBrix3D","version":(1,4,0),"blender":(4,3,0),"location":"3D View > Sidebar > Storybook","description":"Generate twelve rigged storybook characters and retarget body motions","category":"Animation"}
 import bpy, math
 from mathutils import Vector, Matrix, Quaternion
 from bpy.props import EnumProperty, BoolProperty, StringProperty
@@ -263,14 +263,15 @@ class SB_PT_panel(bpy.types.Panel):
         b.operator_menu_enum('storybook.preset','kind',text='More Animation Presets')
         b.operator('storybook.play',icon='PLAY')
         b.operator('storybook.snap_prop');b.operator('storybook.attach_prop');b.operator('storybook.attach_prop',text='Detach Held Prop').detach=True
-        b=l.box();b.label(text='Motion Library')
+        b=l.box();b.label(text=f'Motion Library ({motion.clip_count()} clips)')
         b.prop(s,'sb_motion');b.prop(s,'sb_in_place',text='In-place root motion')
         b.operator('storybook.apply_motion',icon='ACTION').all_characters=False
         b.operator('storybook.apply_motion',text='Apply Motion to All Cast',icon='ACTION').all_characters=True
+        b.operator('storybook.bake_library',icon='ACTION')
         b.operator('storybook.import_motion',icon='IMPORT')
         b.label(text='Body-only Mixamo retargeting')
 
-CLASSES=(SB_OT_generate,SB_OT_reset,SB_OT_preset,SB_OT_attach,motion.SB_OT_apply,motion.SB_OT_import,*studio.CLASSES,SB_PT_panel)
+CLASSES=(SB_OT_generate,SB_OT_reset,SB_OT_preset,SB_OT_attach,motion.SB_OT_apply,motion.SB_OT_import,motion.SB_OT_bake_library,*studio.CLASSES,SB_PT_panel)
 def register():
     studio.load_previews()
     for cls in CLASSES:bpy.utils.register_class(cls)
