@@ -139,6 +139,8 @@ def hair(key):
     elder=key in {'SHOP','LIGHT','FISH'}
     cap=key in {'LIGHT','FISH','POST','BAKER'}
     c.ell('Scalp hair',(0,.008,1.69),(.259,.198,.174),c.hair,'head')
+    if not cap:
+        c.ell('Continuous hairline foundation',(0,-.144,1.779),(.234,.138,.087),c.hair,'head')
     hi=c.mat('Hair • warm strand variation',tuple(min(1,v*1.34+.008) for v in c.hair.diffuse_color[:3]),.43)
     if key=='GIRL':
         c.ell('Hair back',(0,.059,1.56),(.272,.191,.267),c.hair,'head')
@@ -157,7 +159,7 @@ def hair(key):
         else:
             points=[(x*.72,.065,1.80),(x-.035,-.100,1.84+.012*sin(i)),(x-.046,-.210,1.789+.022*sin(i*.8)),(x+.016,-.262,1.731+.025*cos(i*.9)),(x+.067,-.241,1.747+.019*sin(i))]
             w=.050;dep=.029
-            if key=='BOY':points=[(x*.94,y+.013,z-.023) for x,y,z in points]
+            if key=='BOY':points=[(x*.94,y-.018 if y<-.10 else y,z-.023) for x,y,z in points]
         sweep('Sculpted hair lock %02d'%i,points,w,dep,c.hair if i%3 else hi)
         q=[(x,y-.022,z+.006) for x,y,z in points[1:-1]]
         if len(q)>1:sweep('Hair flow detail',q,.004,.003,hi)
