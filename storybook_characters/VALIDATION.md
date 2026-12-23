@@ -37,3 +37,13 @@ editable and body-only. Motion extraction does not redistribute source FBX files
 * Rumba Shy Boy hand evaluated mesh displacement: 0.06162 m.
 * ZIP installation, generation of Owl and Boy, Rumba motion button, reset, new hood/backpack/finger geometry, and eyelid contour driver: passed from the installed v1.1 build.
 * New visual assets remain procedural prototypes; no independent finger rig, facial lip sync, realistic groom or cinematic fidelity guarantee.
+
+## v1.2 studio regression (Blender 4.3.2, Linux headless)
+- Private v1.2 ZIP: installed, enabled, disabled and re-enabled; 12 icon entries and 14 motion entries.
+- All 12 regenerated: nine Rigify rigs (242 bones each), dog/cat (31 each), owl (29). All mesh weights normalized; blink, wave Action and reset verified. Saved cast file successfully.
+- Shy Boy in both fallback FK and Rigify: 20 digit joints present and evaluated finger meshes deform on grip; fallback release restores rest mesh. Rigify prop snap succeeded; fallback measured grip anchor coincident with the center of the left hand.
+- Fallback Shy Boy: new expression preset updated driven mouth and gaze shape keys. Six demonstration presets created Actions. In-place Walking Left Turn horizontal root translation was zero. Placement root selection, frame and clean-view operators returned FINISHED.
+- Thumbnails are actual previous-version Blender renders, not new concept images. Actual interactive thumbnail picker layout and playback toggling require GUI verification; headless tests validate data and registration only.
+- Visual character quality remains a procedural prototype. No automatic lip sync, native Rigify finger module, full IK/FK snap, ground contact or foot locking. Motion transfer remains body-only. v1.2 has not been tested in the user's Blender 4.5.16/macOS environment.
+- Final motion regression reopened the generated cast, validated all 14 local clips, applied Walking Left Turn on all twelve rigs, and measured Shy Boy Rumba hand-mesh displacement of 0.06162 m.
+- Public ZIP: no bundled animations (expected); installation, all six presets on fallback Shy Boy, digit deformation and pose/prop controls on fallback and Rigify, and disable/re-enable passed.

@@ -1,39 +1,49 @@
 """Storybook Characters | one-click original procedural cast."""
-bl_info={"name":"Storybook Characters","author":"ToonBrix3D","version":(1,1,0),"blender":(4,3,0),"location":"3D View > Sidebar > Storybook","description":"Generate twelve rigged storybook characters and retarget body motions","category":"Animation"}
+bl_info={"name":"Storybook Characters","author":"ToonBrix3D","version":(1,2,0),"blender":(4,3,0),"location":"3D View > Sidebar > Storybook","description":"Generate twelve rigged storybook characters and retarget body motions","category":"Animation"}
 import bpy, math
 from mathutils import Vector, Matrix, Quaternion
 from bpy.props import EnumProperty, BoolProperty, StringProperty
-from . import core as c, designs as d
+from . import core as c, designs as d, studio
 
 LABELS=[(key,v[0],v[0]) for key,v in d.CAST.items()]
 ACCESSORY={'BOY':'Umbrella','GIRL':'Glowing scarf','SHOP':'Round glasses & apron','LIGHT':'Lantern','DOG':'Red collar','CAT':'Tiny hat','FISH':'Bucket','BAKER':'Flour apron','KID':'Magnifying glass','OWL':'Knitted sweater','POST':'Letter satchel','GIANT':'Flower crown'}
 
 def setup_face(rig, parts):
-    for prop,desc in [('sb_blink','Close both eyes'),('sb_smile','Increase smile curve')]:
-        rig[prop]=0.0;rig.id_properties_ui(prop).update(min=0,max=1,soft_min=0,soft_max=1,description=desc)
-    for o,zone in parts:
-        if o.name.startswith(('Eye white','Iris','Pupil','Eye sparkle')):
-            prop='sb_blink';name='Blink'
-            o.shape_key_add(name='Basis');k=o.shape_key_add(name=name)
-            for v in k.data: v.co.z*=.06
-        elif o.name.startswith(('Eyelid upper','Eyelid lower','Upper lash')):
-            prop='sb_blink';name='Blink contour'
-            o.shape_key_add(name='Basis');k=o.shape_key_add(name=name)
-            for v in k.data:
-                w=o.matrix_world@v.co;w.z=1.585+(w.z-1.585)*.08;v.co=o.matrix_world.inverted()@w
-        elif o.name.startswith('Beak'):
-            prop='sb_smile';name='Beak expression'
-            o.shape_key_add(name='Basis');k=o.shape_key_add(name=name)
-            for v in k.data: v.co.z*=1.3
-        elif o.name.startswith(('Mouth','Small shy smile','Lower lip')):
-            prop='sb_smile';name='Smile'
-            o.shape_key_add(name='Basis');k=o.shape_key_add(name=name)
-            for v in k.data:
-                w=o.matrix_world@v.co;w.z+=.035*min(1,(abs(w.x)/.065)**2);v.co=o.matrix_world.inverted()@w
-        else:continue
+    for prop,desc in [('sb_blink','Close both eyes'),('sb_smile','Increase smile curve'),
+                      ('sb_brow','Raise brows'),('sb_mouth_open','Open mouth / beak'),
+                      ('sb_gaze_x','Look left or right'),('sb_gaze_z','Look up or down')]:
+        minimum=-1 if prop.startswith('sb_gaze') else 0
+        rig[prop]=0.0;rig.id_properties_ui(prop).update(min=minimum,max=1,soft_min=minimum,soft_max=1,description=desc)
+    def shape(o,prop,name,transform,signed=False):
+        if not o.data.shape_keys:o.shape_key_add(name='Basis')
+        k=o.shape_key_add(name=name);k.slider_min=-1 if signed else 0
+        mat=o.matrix_world.copy();inv=mat.inverted()
+        for v in k.data:v.co=inv@transform(mat@v.co)
         f=k.driver_add('value');drv=f.driver;drv.type='AVERAGE'
         var=drv.variables.new();var.name='expression';var.type='SINGLE_PROP'
         var.targets[0].id=rig;var.targets[0].data_path='["'+prop+'"]'
+    for o,zone in parts:
+        name=o.name;center=o.matrix_world.translation
+        if name.startswith(('Eye white','Iris','Pupil','Eye sparkle')):
+            # All eye components collapse about the same eye line, not separate local centers.
+            z=1.585 if rig.get('sb_character') not in d.ANIMALS else center.z
+            shape(o,'sb_blink','Blink',lambda v:Vector((v.x,v.y,z+(v.z-z)*.06)))
+            if name.startswith(('Iris','Pupil','Eye sparkle')):
+                shape(o,'sb_gaze_x','Gaze horizontal',lambda v:v+Vector((.018,0,0)),True)
+                shape(o,'sb_gaze_z','Gaze vertical',lambda v:v+Vector((0,0,.016)),True)
+        elif name.startswith(('Eyelid upper','Eyelid lower','Upper lash')):
+            shape(o,'sb_blink','Blink contour',lambda v:Vector((v.x,v.y,1.585+(v.z-1.585)*.08)))
+        elif name.startswith(('Sculpted eyebrow','Brow','Sleepy brow','Worried brow')):
+            shape(o,'sb_brow','Raise brows',lambda v:v+Vector((0,0,.027)))
+        elif name.startswith('Beak'):
+            shape(o,'sb_smile','Beak expression',lambda v:Vector((v.x,v.y,center.z+(v.z-center.z)*1.3)))
+            shape(o,'sb_mouth_open','Beak open',lambda v:Vector((v.x,v.y,center.z+(v.z-center.z)*1.5)))
+        elif name.startswith('Mouth interior'):
+            shape(o,'sb_mouth_open','Mouth opening',lambda v:Vector((v.x,v.y-.018,center.z-.014+(v.z-center.z)*7)))
+        elif name.startswith(('Mouth','Small shy smile','Lower lip')):
+            shape(o,'sb_smile','Smile',lambda v:v+Vector((0,0,.035*min(1,(abs(v.x)/.065)**2))))
+            if name.startswith('Lower lip'):
+                shape(o,'sb_mouth_open','Lower lip open',lambda v:v+Vector((0,-.006,-.033*(1-min(1,abs(v.x)/.07)))))
 
 def build_character(context,key,offset=(0,0,0),use_rigify=True):
     if context.object and context.object.mode!='OBJECT': bpy.ops.object.mode_set(mode='OBJECT')
@@ -61,6 +71,8 @@ def build_character(context,key,offset=(0,0,0),use_rigify=True):
             rig=c.simple_armature();mode='Fallback FK'
     else:
         rig=c.simple_armature();mode='Animal FK' if key in d.ANIMALS else 'Fallback FK'
+    if key not in d.ANIMALS:studio.add_digits(rig,mode=='Rigify')
+    rig['sb_character']=key
     c.bind(rig)
     setup_face(rig,c.skin_parts)
     # Character root keeps rig, metarig, and separate props together.
@@ -89,6 +101,8 @@ def selected_rig(context):
     o=context.object
     while o:
         if o.type=='ARMATURE' and 'sb_character' in o:return o
+        if o.get('sb_character_root'):
+            return next((r for r in o.children if r.type=='ARMATURE' and r.get('sb_character')),None)
         o=o.parent
     return None
 
@@ -99,7 +113,8 @@ def archive_action(rig):
 def reset(rig,detach=True):
     if detach: archive_action(rig)
     for b in rig.pose.bones:b.matrix_basis=Matrix.Identity(4)
-    for p in ['sb_blink','sb_smile']:rig[p]=0.0
+    for p in studio.FACE_PROPS:
+        if p in rig:rig[p]=0.0
     rig.update_tag()
 
 def set_fk(rig,enabled=True,keyframe=None):
@@ -120,29 +135,53 @@ def controls(rig):
             out[part+src]=tgt+('_fk' if rg and tgt not in {'shoulder'} else '')+'.'+s
     return {src:rig.pose.bones.get(name) for src,name in out.items() if rig.pose.bones.get(name)}
 
+PRESETS=[('IDLE','Idle / breathing',''),('WAVE','Wave / flap',''),('WALK','Walk in place',''),('RUN','Run in place',''),('LOOK','Look around',''),('SHY','Shy gesture','')]
 def preset(context,rig,kind):
     reset(rig);rig.animation_data_create()
-    if kind in ('WALK','WAVE'):set_fk(rig,True,1)
-    else:set_fk(rig,False,1)
-    m=controls(rig);frames=[1,13,25,37,49]
+    set_fk(rig,True,1)
+    m=controls(rig);duration=25 if kind=='RUN' else 49
+    frames=[1,1+(duration-1)//4,1+(duration-1)//2,1+3*(duration-1)//4,duration]
     for i,frame in enumerate(frames):
-        phase=i*math.pi/2
+        phase=i*math.pi/2;cycle=math.sin(phase)
         for name,b in m.items():
-            b.rotation_mode='XYZ';b.rotation_euler=(0,0,0)
-            if name=='Head':b.rotation_euler.y=.08*math.sin(phase)
-            if kind=='WAVE' and name=='RightArm': b.rotation_euler.x=.28
-            if kind=='WAVE' and name=='RightForeArm': b.rotation_euler.x=.55+.25*math.sin(phase)
-            if kind=='WALK':
-                direction=1 if name.startswith('Left') else -1
-                if name.endswith('UpLeg'):b.rotation_euler.x=.28*direction*math.sin(phase)
-                if name.endswith('Leg') and not name.endswith('UpLeg'):b.rotation_euler.x=.24*max(0,direction*math.cos(phase))
-                if name.endswith('Arm') and not name.endswith('ForeArm'):b.rotation_euler.x=-.28*direction*math.sin(phase)
-            b.keyframe_insert(data_path='rotation_euler',frame=frame,group=name)
+            sign=1 if name.startswith('Left') else -1
+            q=Quaternion();rest=b.bone.matrix_local.to_quaternion()
+            if name in ('LeftArm','RightArm'):
+                drop=1.19
+                if kind=='WAVE' and name=='RightArm':drop=-.45
+                if kind=='SHY':drop=.95
+                if rig['sb_character']=='OWL':drop=0.15+(.65*cycle if kind=='WAVE' else .08*cycle)
+                q=Quaternion((0,1,0),sign*drop)
+                if kind in ('WALK','RUN'):
+                    q=Quaternion((1,0,0),sign*cycle*(.42 if kind=='RUN' else .27))@q
+            elif name.endswith('ForeArm'):
+                angle=.12
+                if kind=='RUN':angle=.9
+                if kind=='SHY':angle=.8
+                if kind=='WAVE' and name=='RightForeArm':angle=.65+.35*cycle
+                q=Quaternion((0,0,1),-sign*angle)
+            elif name.endswith('UpLeg') and kind in ('WALK','RUN'):
+                q=Quaternion((1,0,0),sign*cycle*(.55 if kind=='RUN' else .32))
+            elif name.endswith('Leg') and kind in ('WALK','RUN'):
+                q=Quaternion((1,0,0),max(0,sign*math.cos(phase))*(.60 if kind=='RUN' else .30))
+            elif name=='Head':
+                q=Quaternion((0,0,1),(.32 if kind=='LOOK' else .06)*cycle)
+                if kind=='SHY':q=Quaternion((1,0,0),-.17)@q
+            elif name in ('Spine1','Spine2') and kind=='IDLE':
+                q=Quaternion((1,0,0),.012*cycle)
+            b.rotation_mode='QUATERNION';b.rotation_quaternion=rest.inverted()@q@rest
+            b.keyframe_insert(data_path='rotation_quaternion',frame=frame,group=name)
         if rig['sb_character'] in ('DOG','CAT'):
-            b=rig.pose.bones.get('tail.001');b.rotation_mode='XYZ';b.rotation_euler.z=.30*math.sin(phase);b.keyframe_insert(data_path='rotation_euler',frame=frame)
-        rig['sb_blink']=1. if i==2 and kind=='IDLE' else 0.;rig.keyframe_insert(data_path='["sb_blink"]',frame=frame)
-    a=rig.animation_data.action;a.name= d.CAST[rig['sb_character']][0]+' • '+kind.title();a.use_fake_user=True
-    context.scene.frame_start=1;context.scene.frame_end=49;context.scene.frame_set(1)
+            b=rig.pose.bones.get('tail.001');b.rotation_mode='XYZ';b.rotation_euler.z=.30*cycle;b.keyframe_insert(data_path='rotation_euler',frame=frame)
+        if kind=='SHY' and 'sb_gaze_z' in rig:
+            rig['sb_gaze_z']=-.45;rig.keyframe_insert(data_path='["sb_gaze_z"]',frame=frame)
+        if kind=='LOOK' and 'sb_gaze_x' in rig:
+            rig['sb_gaze_x']=.70*cycle;rig.keyframe_insert(data_path='["sb_gaze_x"]',frame=frame)
+    if kind=='IDLE':
+        for f,value in ((1,0),(23,0),(25,1),(27,0),(49,0)):
+            rig['sb_blink']=float(value);rig.keyframe_insert(data_path='["sb_blink"]',frame=f)
+    a=rig.animation_data.action;a.name=d.CAST[rig['sb_character']][0]+' • '+kind.title();a.use_fake_user=True
+    context.scene.frame_start=1;context.scene.frame_end=duration;context.scene.frame_set(1)
     return a
 
 class SB_OT_generate(bpy.types.Operator):
@@ -151,6 +190,7 @@ class SB_OT_generate(bpy.types.Operator):
     def execute(self,context):
         try:
             rigs=build_all(context,context.scene.sb_rigify) if self.all_characters else [build_character(context,context.scene.sb_character,context.scene.cursor.location.copy(),context.scene.sb_rigify)]
+            if context.scene.sb_auto_frame:studio.frame(context,rigs)
             fallback=sum(r['sb_mode']=='Fallback FK' for r in rigs)
             self.report({'WARNING'} if fallback else {'INFO'},f'Created {len(rigs)} character(s); {fallback} FK fallback(s)')
             return {'FINISHED'}
@@ -166,7 +206,7 @@ class SB_OT_reset(bpy.types.Operator):
 
 class SB_OT_preset(bpy.types.Operator):
     bl_idname='storybook.preset';bl_label='Create Animation Preset';bl_options={'REGISTER','UNDO'}
-    kind:EnumProperty(items=[('IDLE','Idle',''),('WAVE','Wave / flap',''),('WALK','Walk in place','')])
+    kind:EnumProperty(items=PRESETS)
     @classmethod
     def poll(cls,context):return selected_rig(context) is not None
     def execute(self,context):preset(context,selected_rig(context),self.kind);return {'FINISHED'}
@@ -193,30 +233,47 @@ class SB_PT_panel(bpy.types.Panel):
     bl_label='Storybook Characters';bl_idname='SB_PT_panel';bl_space_type='VIEW_3D';bl_region_type='UI';bl_category='Storybook'
     def draw(self,context):
         l=self.layout;s=context.scene
+        l.template_icon_view(s,'sb_character',show_labels=True,scale=4.5,scale_popup=4.0)
         l.prop(s,'sb_character',text='Character');l.label(text=ACCESSORY[s.sb_character])
         l.prop(s,'sb_rigify',text='Generate Rigify for humans')
+        l.prop(s,'sb_auto_frame',text='Auto frame after generation')
         l.operator('storybook.generate',icon='ARMATURE_DATA').all_characters=False
         l.operator('storybook.generate',text='Generate All 12',icon='GROUP').all_characters=True
+        row=l.row(align=True);row.operator('storybook.frame',text='Frame Selected');row.operator('storybook.frame',text='Frame Cast').all_cast=True
+        l.operator('storybook.clean_view',icon='HIDE_OFF')
         r=selected_rig(context)
         if not r:l.label(text='Select a Storybook rig or mesh to pose');return
         b=l.box();b.label(text=d.CAST[r['sb_character']][0]+' · '+r['sb_mode']);b.operator('storybook.reset_pose',icon='LOOP_BACK')
         b.prop(r,'["sb_blink"]',text='Blink');b.prop(r,'["sb_smile"]',text='Beak expression' if r['sb_character']=='OWL' else 'Smile')
+        for prop,title in [('sb_brow','Brows'),('sb_mouth_open','Mouth / beak'),('sb_gaze_x','Gaze horizontal'),('sb_gaze_z','Gaze vertical')]:
+            if prop in r and (r['sb_character'] not in d.ANIMALS or prop.startswith('sb_gaze') or (r['sb_character']=='OWL' and prop in ('sb_mouth_open','sb_brow'))):b.prop(r,'["'+prop+'"]',text=title)
+        b.operator_menu_enum('storybook.expression','expression',text='Facial Expression')
+        if r.get('sb_digits'):
+            for side in ('L','R'):
+                row=b.row(align=True);p=row.operator('storybook.grip',text=side+' Grip');p.side=side
+                p=row.operator('storybook.grip',text='Open');p.side=side;p.close=False
         row=b.row(align=True)
         for kind,title in [('IDLE','Idle'),('WAVE','Wave'),('WALK','Walk')]:row.operator('storybook.preset',text=title).kind=kind
-        b.operator('storybook.attach_prop');b.operator('storybook.attach_prop',text='Detach Held Prop').detach=True
+        b.operator_menu_enum('storybook.preset','kind',text='More Animation Presets')
+        b.operator('storybook.play',icon='PLAY')
+        b.operator('storybook.snap_prop');b.operator('storybook.attach_prop');b.operator('storybook.attach_prop',text='Detach Held Prop').detach=True
         b=l.box();b.label(text='Motion Library')
-        b.prop(s,'sb_motion')
+        b.prop(s,'sb_motion');b.prop(s,'sb_in_place',text='In-place root motion')
         b.operator('storybook.apply_motion',icon='ACTION').all_characters=False
         b.operator('storybook.apply_motion',text='Apply Motion to All Cast',icon='ACTION').all_characters=True
         b.operator('storybook.import_motion',icon='IMPORT')
         b.label(text='Body-only Mixamo retargeting')
 
-CLASSES=(SB_OT_generate,SB_OT_reset,SB_OT_preset,SB_OT_attach,motion.SB_OT_apply,motion.SB_OT_import,SB_PT_panel)
+CLASSES=(SB_OT_generate,SB_OT_reset,SB_OT_preset,SB_OT_attach,motion.SB_OT_apply,motion.SB_OT_import,*studio.CLASSES,SB_PT_panel)
 def register():
+    studio.load_previews()
     for cls in CLASSES:bpy.utils.register_class(cls)
-    bpy.types.Scene.sb_character=EnumProperty(items=LABELS)
+    bpy.types.Scene.sb_character=EnumProperty(items=studio.character_items)
+    bpy.types.Scene.sb_auto_frame=BoolProperty(default=True)
+    bpy.types.Scene.sb_in_place=BoolProperty(default=False)
     bpy.types.Scene.sb_rigify=BoolProperty(default=True)
     bpy.types.Scene.sb_motion=EnumProperty(items=motion.clip_items)
 def unregister():
-    for name in ('sb_character','sb_rigify','sb_motion'):delattr(bpy.types.Scene,name)
+    for name in ('sb_character','sb_rigify','sb_motion','sb_auto_frame','sb_in_place'):delattr(bpy.types.Scene,name)
     for cls in reversed(CLASSES):bpy.utils.unregister_class(cls)
+    studio.unload_previews()

@@ -1,10 +1,12 @@
-# ToonBrix3D — Storybook Characters v1.1
+# ToonBrix3D — Storybook Characters v1.2
 
 One installable Blender add-on for twelve original stylized procedural characters,
 nine actual Rigify humanoid rigs, three custom anthropomorphic animal rigs, body
 motion retargeting, facial shape keys, separate props and demonstration animations.
 
-**Visual upgrade:** sculpted faces and layered hair, tailored clothing details, visible fingers,
+**Studio upgrade:** character thumbnails, auto-framing, clean viewport toggle, six pose/animation presets, in-place motion, facial controls, 20 independently articulated digit bones per humanoid and left-hand prop snap.
+
+**Visual foundation:** sculpted faces and layered hair, tailored clothing details, visible fingers,
 procedural materials, open hood and leather backpack for Shy Boy, and modeled animal tufts.
 A new generation is required to see the updated meshes. See the [art direction notes](storybook_characters/ART_DIRECTION.md).
 
@@ -33,5 +35,5 @@ The motion-enabled private build can be generated with `--motions` using local
 `storybook_characters/motions/*.json.gz` data from the motion sampler.
 
 This is a procedural animation prototype; the meshes and skin weights need
-production polish, and retargeting is body-only with no foot locking, finger animation
+production polish, and retargeting is body-only with no foot locking, automatic finger motion retargeting
 or facial lip sync.

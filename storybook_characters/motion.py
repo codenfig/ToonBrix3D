@@ -104,6 +104,7 @@ def apply(context,rig,data):
         b=mapping.get('Hips')
         if b and 'root' in row:
             loc=Vector(row['root'])*1.25
+            if getattr(scene,'sb_in_place',False):loc.x=loc.y=0
             b.location=rest['Hips'].inverted()@loc
             b.keyframe_insert(data_path='location',frame=frame,group='Hips')
     action=rig.animation_data.action;action.name=f"{rig['sb_character']} • {data['name']}";action.use_fake_user=True

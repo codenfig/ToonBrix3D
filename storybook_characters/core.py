@@ -294,6 +294,7 @@ def bind(rig):
         elif kind=='torso': names=['spine','spine.001','spine.002','spine.003','spine.004']
         elif kind=='arm': names=['upper_arm'+suffix,'forearm'+suffix]
         elif kind=='leg': names=['thigh'+suffix,'shin'+suffix]
+        elif kind.startswith(('finger','thumb')): names=[kind+'.01'+suffix,kind+'.02'+suffix]
         else: names=[kind+suffix]
         # spine names are exact; limbs include any numbered Rigify twist segments.
         bones=[]

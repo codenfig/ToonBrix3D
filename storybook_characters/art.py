@@ -127,6 +127,7 @@ def face_shape(key):
     points=[(.066*t,front(.066*t,1.447+smile*t*t)-.004,1.447+smile*t*t) for t in [-1,-.75,-.5,0,.5,.75,1]]
     sweep('Mouth',points,.005,.004,c.mouth,taper=False)
     lip=c.mat('Soft lip tone',tuple((x*.81+y*.19) for x,y in zip(base,(.60,.15,.12))),.46)
+    c.ell('Mouth interior',(0,front(0,1.447)+.006,1.447),(.048,.010,.003),c.mouth,'head')
     sweep('Lower lip',[(x,front(x,z-.014)-.005,z-.014) for x,_,z in points],.006,.004,lip)
     if key in {'BOY','KID','GIRL'}:
         freckles=c.mat('Warm freckles',(.35,.13,.064),.7)
@@ -201,16 +202,17 @@ def backpack():
         roundbox('Backpack clasp',(s*.084,.377,1.043),(.023,.009,.038),c.button,'torso',c.prop,.007)
     sweep('Backpack top handle',[(-.063,.22,1.19),(0,.24,1.255),(.063,.22,1.19)],.014,.012,trim,'torso',c.prop,taper=False)
 def fingers():
-    # A visually shaped hand, separate fingers all currently weighted to the hand bone.
+    # Each digit uses independently weighted proximal/distal joints.
     remove_prefix(('Hand.','Thumb.'),'hand.L');remove_prefix(('Hand.','Thumb.'),'hand.R')
     for sid,s in [('L',1),('R',-1)]:
         zone='hand.'+sid
         c.ell('Hand.'+sid,(s*.752,0,1.17),(.061,.049,.043),c.skin,zone)
         for j in range(4):
             y=-.034+j*.022;end=.847-(abs(1.4-j)*.011)
-            sweep('Finger '+str(j+1)+'.'+sid,[(s*.769,y,1.17),(s*.804,y-.003,1.17),(s*end,y-.004,1.163)],.0127,.011,c.skin,zone,taper=False)
-            c.ell('Finger tip',(s*end,y-.004,1.163),(.013,.012,.011),c.skin,zone)
-        sweep('Thumb.'+sid,[(s*.745,-.037,1.158),(s*.766,-.058,1.139),(s*.788,-.064,1.143)],.016,.015,c.skin,zone,taper=False)
+            digit=f'finger{j+1}.'+sid
+            sweep('Finger '+str(j+1)+'.'+sid,[(s*.769,y,1.17),(s*.804,y-.003,1.17),(s*end,y-.004,1.163)],.0127,.011,c.skin,digit,taper=False)
+            c.ell('Finger tip',(s*end,y-.004,1.163),(.013,.012,.011),c.skin,digit)
+        sweep('Thumb.'+sid,[(s*.745,-.037,1.158),(s*.766,-.058,1.139),(s*.788,-.064,1.143)],.016,.015,c.skin,'thumb.'+sid,taper=False)
 def details(key):
     if key=='BOY':
         remove_prefix(('Patch pocket.',))
@@ -254,4 +256,7 @@ def refine(key):
         animal_detail(key);return
     remove_prefix(('Face','Cheek','Ear','Eye white','Iris','Pupil','Eye sparkle','Worried brow','Brow','Button nose','Nose','Small shy smile','Mouth','Hair base','Hair tuft','Hair cap','Hair silhouette','Braided side','Braid segment','Side swept fringe','Beard','Moustache','Sideburn'),'head')
     if key=='BOY':remove_prefix(('Hood','Hood lining'),'head');hood()
+    eye_colors={'GIRL':(.16,.30,.18),'SHOP':(.15,.24,.29),'LIGHT':(.10,.20,.27),'FISH':(.20,.16,.08),'KID':(.24,.12,.07),'GIANT':(.28,.18,.07),'POST':(.12,.23,.20)}
+    if key in eye_colors:
+        c.iris.diffuse_color=(*eye_colors[key],1);c.iris.node_tree.nodes.get('Principled BSDF').inputs['Base Color'].default_value=(*eye_colors[key],1)
     face_shape(key);hair(key);fingers();details(key)

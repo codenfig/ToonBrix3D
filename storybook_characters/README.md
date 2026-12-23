@@ -1,4 +1,4 @@
-# Storybook Characters / ToonBrix3D v1.1
+# Storybook Characters / ToonBrix3D v1.2
 
 An offline procedural Blender character add-on. It generates editable meshes, materials,
 rigs and accessories in your existing scene; it does not use 3D images as meshes,
@@ -31,8 +31,7 @@ sculpted cheek/jaw/nose relief with skin tint, eyelid contours, tapered sculpted
 shaped fingers, layered garment details and procedural surface microtexture. Shy Boy
 has an open cloth hood shell with binding, a brown backpack and shoulder straps,
 rectangular flap pockets and a golden umbrella. Animal silhouettes now have modeled tufts
-and feather detail. Human fingers are individually modeled but remain weighted to the
-hand bone, not independent finger controls. The result is a stylized procedural interpretation,
+and feather detail. In v1.2 new humanoids include independently articulated digits (two bones per digit). The result is a stylized procedural interpretation,
 not an exact or cinematic sculpt of the reference. Existing scene characters are unchanged;
 generate new ones using this version.
 
@@ -56,7 +55,7 @@ generate new ones using this version.
 ## Facial, prop and animation controls
 
 - Blink and smile sliders are driven shape keys (owl has a beak expression instead
-  of a smile). No full face rig, lip sync or independent finger bones.
+  of a smile). No full face rig or automatic lip sync; v1.2 adds independent digit bones.
 - Independent held prop assembly roots can be parented to the right-hand deform bone
   with Keep Transform, then positioned by hand to match the grip; Detach returns the
   prop to its character placement root. Wearables are separately modeled and weighted.
@@ -105,3 +104,16 @@ choose **Import Mixamo FBX Motion** and select your local file.
   are not fully visually verified. See VALIDATION.md for measured tests.
 - No UV texture baking, FBX/GLB export validation, commercial motion license assessment
   or automatic lip sync. Only redistribute motions for which you have appropriate rights.
+
+## v1.2 Studio controls
+
+- Thumbnail character picker (actual v1.1 Blender renders), plus the original dropdown.
+- Auto frame on generate, Frame Selected / Frame Cast and Toggle Clean View (relationship lines, bones where supported, extras). Clean View affects viewport overlays only, not rendered geometry.
+- Six editable keyframed presets: Idle, Wave, Walk, Run, Look Around and Shy Gesture. Play/Pause uses the current timeline. These are demonstration motions, not mocap-quality or foot-locked cycles.
+- New humanoid builds have 20 added two-segment digit bones, parented to each hand (on Rigify, the deform hand). Select them in Pose Mode using the **Storybook Fingers** bone collection, or use the left/right Grip/Open buttons. These are custom direct deformation controls, not native Rigify finger modules. Existing v1.1 rigs are not changed.
+- New face sliders include brow raise, mouth opening and horizontal/vertical gaze, plus six expression presets. Mouth opening is a stylized interior and lip shape, not a jaw rig or phoneme system; animal facial controls are more limited. Gaze and blink combination may require refinement.
+- Snap Prop to Left Hand moves the modeled grip of the five separate held props to the current left hand and closes the fingers on new humanoids. Prop orientation is retained in world space at attachment time; adjust rotation manually if needed. Detach preserves world transform. The original right-hand Keep Transform tool remains.
+- In-place root motion removes horizontal source translation while retaining vertical motion. Does not lock feet, solve contacts or prevent collisions.
+- Placement-empty selection now resolves its associated character rig.
+- Install/enable the ZIP, use Preferences > Save Preferences if the add-on disappears on restart, and use N > Storybook. For full Rigify controls enable Rigify before generating new humanoids. Blender 4.5.16 v1.1 was confirmed by the user, but v1.2 was tested on 4.3.2 only.
+- Visual changes are incremental: eye color variation and a movable mouth interior. No cinematic-quality resculpt or photorealistic hair/fur is claimed.

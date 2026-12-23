@@ -6,6 +6,7 @@ args=p.parse_args()
 base=Path(__file__).parent
 pkg=base/'storybook_characters'
 files=sorted(x for x in pkg.iterdir() if x.is_file() and x.suffix in ('.py','.md'))
+files+=sorted((pkg/'previews').glob('*.png'))
 if args.motions:files+=sorted((pkg/'motions').glob('*.json.gz'))
 out=Path(args.output);out.parent.mkdir(parents=True,exist_ok=True)
 with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
