@@ -12,6 +12,7 @@ def remove_prefix(prefixes,zone=None):
 
 def surface(material,scale,strength=.12,distance=.005,variation=.09):
     """Microtexture using generated coordinates; works in Cycles/Eevee."""
+    if c.LITE:return
     nt=material.node_tree; p=nt.nodes.get('Principled BSDF')
     t=nt.nodes.new('ShaderNodeTexNoise');t.inputs['Scale'].default_value=scale
     t.inputs['Detail'].default_value=3.0;t.inputs['Roughness'].default_value=.65
@@ -33,7 +34,7 @@ def spline(points,steps=8):
     return out+[p[-1]]
 
 def sweep(name,points,width,depth,mat,zone='head',col=None,detail=12,taper=True):
-    pts=spline(points);vs=[];fs=[]
+    pts=spline(points,steps=4 if c.LITE else 8);detail=min(detail,8) if c.LITE else detail;vs=[];fs=[]
     for j,p in enumerate(pts):
         t=j/(len(pts)-1);axis=(pts[min(j+1,len(pts)-1)]-pts[max(j-1,0)]).normalized()
         normal=Vector((0,-1,0))
@@ -53,7 +54,7 @@ def roundbox(name,loc,scale,mat,zone,col=None,bevel=.025):
     vs=[(-x,-y,-z),(x,-y,-z),(x,y,-z),(-x,y,-z),(-x,-y,z),(x,-y,z),(x,y,z),(-x,y,z)]
     f=[(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)]
     o=c.mesh(name,vs,f,mat,col or c.body,zone);o.location=loc
-    mod=o.modifiers.new('Soft sculpted edges','BEVEL');mod.width=bevel;mod.segments=4
+    mod=o.modifiers.new('Soft sculpted edges','BEVEL');mod.width=bevel;mod.segments=2 if c.LITE else 4
     mod=o.modifiers.new('Weighted normals','WEIGHTED_NORMAL');return o
 
 def g(x,z,cx,cz,sx,sz):return exp(-((x-cx)/sx)**2-((z-cz)/sz)**2)
@@ -72,7 +73,7 @@ def face_shape(key):
     def front(x,z):
         rr=rad(z);m=max(.001,rx*taper(z)*rr)
         return cy-.225*rr*sqrt(max(.001,1-(x/m)**2))-relief(x,z)
-    u=72;v=56;vs=[(0,cy,cz+rz)];fs=[]
+    u,v=(40,30) if c.LITE else (72,56);vs=[(0,cy,cz+rz)];fs=[]
     for j in range(1,v):
         a=pi*j/v;z=cz+rz*cos(a);rr=sin(a)
         for i in range(u):
@@ -174,7 +175,7 @@ def hair(key):
 def hood():
     # An actual open-backed garment hood shell: the aperture is not a solid ellipsoid.
     rings=[(.256,.045,.060,1.56),(.223,.194,.202,1.565),(.125,.280,.310,1.565),(.018,.320,.338,1.56),(-.115,.309,.329,1.555),(-.197,.291,.306,1.556)]
-    vs=[];fs=[];n=64
+    vs=[];fs=[];n=32 if c.LITE else 64
     for y,rx,rz,z in rings:
         for i in range(n):
             t=i*2*pi/n;vs.append((rx*cos(t),y,z+rz*sin(t)))
@@ -184,7 +185,7 @@ def hood():
     fs.append(tuple(reversed(range(n))))
     o=c.mesh('Rain hood • open cloth shell',vs,fs,c.yellow,c.body,'head')
     sol=o.modifiers.new('Hood textile thickness','SOLIDIFY');sol.thickness=.018
-    sub=o.modifiers.new('Soft hood','SUBSURF');sub.levels=2;sub.render_levels=2
+    sub=o.modifiers.new('Soft hood','SUBSURF');sub.levels=1 if c.LITE else 2;sub.render_levels=sub.levels
     pts=[(.293*cos(i*2*pi/n),-.196,1.556+.308*sin(i*2*pi/n)) for i in range(n+1)]
     c.line('Hood opening binding',pts,.021,c.yellow,c.body,'head')
     c.line('Hood stitched edge',[(x*1.028,y-.009,1.556+(z-1.556)*1.025) for x,y,z in pts],.003,c.amber,c.body,'head')

@@ -59,7 +59,7 @@ def box(name,loc,scale,material,zone=None,col=None,bevel=.025):
     verts=[(-x,-y,-z),(x,-y,-z),(x,y,-z),(-x,y,-z),(-x,-y,z),(x,-y,z),(x,y,z),(-x,y,z)]
     faces=[(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)]
     o=c.mesh(name,verts,faces,material,col or c.body,zone);o.location=loc
-    mod=o.modifiers.new('Rounded edges','BEVEL');mod.width=bevel;mod.segments=3
+    mod=o.modifiers.new('Rounded edges','BEVEL');mod.width=bevel;mod.segments=1 if c.LITE else 3
     return o
 
 def eye(s,z=1.578,y=-.282,x=.105,sz=1):

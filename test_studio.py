@@ -3,12 +3,12 @@ import bpy,sys
 from pathlib import Path
 from mathutils import Vector
 p=Path(__file__).parent
-zip_path=p/('storybook_characters_public.zip' if '--public' in sys.argv else 'storybook_characters_v1_2.zip')
+zip_path=p/('storybook_characters_public.zip' if '--public' in sys.argv else 'storybook_characters_v1_3_lite.zip')
 if '--public' in sys.argv and not zip_path.exists():zip_path=p/'dist'/'storybook_characters.zip'
 bpy.ops.preferences.addon_install(filepath=str(zip_path),overwrite=True)
 assert bpy.ops.preferences.addon_enable(module='storybook_characters')=={'FINISHED'}
 import storybook_characters as sb
-assert sb.bl_info['version']==(1,2,0)
+assert sb.bl_info['version']==(1,3,0)
 assert len(sb.studio.character_items(None,bpy.context))==12
 public='--public' in sys.argv
 assert len(sb.motion.clip_items(None,bpy.context))==(1 if public else 14)
@@ -17,7 +17,8 @@ s=bpy.context.scene;s.sb_character='BOY';s.sb_rigify=False
 assert bpy.ops.storybook.generate()=={'FINISHED'}
 r=sb.selected_rig(bpy.context);assert r['sb_mode']=='Fallback FK'
 assert len(list(sb.studio.digit_bones(r)))==20
-assert len(r.children)>100
+assert len(r.children)>20
+assert r['sb_quality']=='LITE'
 f=next(o for o in r.children if o.name.startswith('Finger 1.L'))
 def points(o):
     bpy.context.view_layer.update();e=o.evaluated_get(bpy.context.evaluated_depsgraph_get())

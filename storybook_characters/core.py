@@ -8,6 +8,8 @@ from pathlib import Path
 from mathutils import Vector, Euler
 from math import sin, cos, pi
 
+LITE=False
+
 def active(o):
     if bpy.context.object and bpy.context.object.mode != 'OBJECT':
         bpy.ops.object.mode_set(mode='OBJECT')
@@ -49,7 +51,7 @@ def finish(o, name, material, col, zone=None, smooth=True):
 
 def ell(name, loc, scale, material, zone=None, col=None, rot=None):
     # Direct mesh creation avoids expensive global operator/depsgraph updates.
-    u,v=24,16
+    u,v=(12,8) if LITE and max(scale)<.085 else (16,10) if LITE and max(scale)<.26 else (24,16)
     verts=[(0,0,scale[2])]
     for j in range(1,v):
         th=pi*j/v
@@ -76,6 +78,7 @@ def mesh(name, verts, faces, material, col, zone=None, smooth=True):
 
 def tube(name, rings, axis, material, zone, col=None, n=40, sub=1):
     # rings = (axis position, center on transverse axes 1/2, radii 1/2).
+    if LITE:n=min(n,24);sub=0
     v=[]; f=[]
     for t,a,b,r1,r2 in rings:
         for i in range(n):
@@ -98,7 +101,8 @@ def tube(name, rings, axis, material, zone, col=None, n=40, sub=1):
     return o
 
 def line(name, pts, radius, material, col, zone=None):
-    v=[];f=[];n=8
+    if LITE and len(pts)>25:pts=list(pts[::2])+([pts[-1]] if pts[-1]!=pts[::2][-1] else [])
+    v=[];f=[];n=6 if LITE else 8
     for j,coord in enumerate(pts):
         p=Vector(coord); t=(Vector(pts[min(j+1,len(pts)-1)])-Vector(pts[max(j-1,0)])).normalized()
         if t.length<.001:t=Vector((0,0,1))
@@ -252,7 +256,7 @@ def build_umbrella():
     center=Vector((1.12,0,0)); radius=.28
     # Each fabric panel is a separate softly scalloped surface.
     for k in range(8):
-        vs=[]; fs=[]; ns=10; nr=9
+        vs=[]; fs=[]; ns,nr=(5,5) if LITE else (10,9)
         for j in range(nr+1):
             t=j/nr; r=.005+(radius-.005)*t
             for i in range(ns+1):
@@ -264,7 +268,8 @@ def build_umbrella():
             for i in range(ns):
                 a=j*(ns+1)+i; fs.append((a,a+ns+1,a+ns+2,a+1))
         o=mesh("Canopy panel %02d"%(k+1),vs,fs,umb1 if k%2==0 else umb2,prop)
-        sol=o.modifiers.new("Fabric thickness",'SOLIDIFY'); sol.thickness=.003
+        if not LITE:
+            sol=o.modifiers.new("Fabric thickness",'SOLIDIFY'); sol.thickness=.003
         pts=[(center.x+(.005+(radius-.005)*t)*cos(k*pi/4),(.005+(radius-.005)*t)*sin(k*pi/4),1.437-.17*t**1.65) for t in [i/24 for i in range(25)]]
         line("Canopy rib",pts,.004,metal,prop)
     line("Umbrella shaft",[(center.x,0,.72),(center.x,0,1.47)],.009,metal,prop)

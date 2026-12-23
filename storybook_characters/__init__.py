@@ -1,9 +1,9 @@
 """Storybook Characters | one-click original procedural cast."""
-bl_info={"name":"Storybook Characters","author":"ToonBrix3D","version":(1,2,0),"blender":(4,3,0),"location":"3D View > Sidebar > Storybook","description":"Generate twelve rigged storybook characters and retarget body motions","category":"Animation"}
+bl_info={"name":"Storybook Characters","author":"ToonBrix3D","version":(1,3,0),"blender":(4,3,0),"location":"3D View > Sidebar > Storybook","description":"Generate twelve rigged storybook characters and retarget body motions","category":"Animation"}
 import bpy, math
 from mathutils import Vector, Matrix, Quaternion
 from bpy.props import EnumProperty, BoolProperty, StringProperty
-from . import core as c, designs as d, studio
+from . import core as c, designs as d, studio, lite
 
 LABELS=[(key,v[0],v[0]) for key,v in d.CAST.items()]
 ACCESSORY={'BOY':'Umbrella','GIRL':'Glowing scarf','SHOP':'Round glasses & apron','LIGHT':'Lantern','DOG':'Red collar','CAT':'Tiny hat','FISH':'Bucket','BAKER':'Flour apron','KID':'Magnifying glass','OWL':'Knitted sweater','POST':'Letter satchel','GIANT':'Flower crown'}
@@ -45,7 +45,7 @@ def setup_face(rig, parts):
             if name.startswith('Lower lip'):
                 shape(o,'sb_mouth_open','Lower lip open',lambda v:v+Vector((0,-.006,-.033*(1-min(1,abs(v.x)/.07)))))
 
-def build_character(context,key,offset=(0,0,0),use_rigify=True):
+def build_character(context,key,offset=(0,0,0),use_rigify=True,quality=None):
     if context.object and context.object.mode!='OBJECT': bpy.ops.object.mode_set(mode='OBJECT')
     c.scene=context.scene;c.label=d.CAST[key][0]
     c.root_col=bpy.data.collections.new('Storybook • '+c.label)
@@ -56,7 +56,12 @@ def build_character(context,key,offset=(0,0,0),use_rigify=True):
         c.specs['tail.001']=((0,.17,.74),(0,.40,.87),'spine')
         c.specs['tail.002']=((0,.40,.87),(0,.53,1.11),'tail.001')
     before=set(c.scene.objects)
-    d.build(key)
+    quality=quality or context.scene.sb_quality
+    c.LITE=quality=="LITE"
+    try:
+        d.build(key)
+        if c.LITE:lite.consolidate()
+    finally:c.LITE=False
     if key not in d.ANIMALS and use_rigify:
         try:
             rig=c.rigify_armature();mode='Rigify'
@@ -81,7 +86,7 @@ def build_character(context,key,offset=(0,0,0),use_rigify=True):
         if o!=root and not o.parent: o.parent=root
     _,_,_,_,_,h,w=d.CAST[key];root.scale=(h*w,h,h);root.location=offset
     # Expose head and tail/wing roles on generated rigs.
-    rig['sb_character']=key;rig['sb_mode']=mode;rig['sb_accessory']=ACCESSORY[key];rig['sb_root']=root.name
+    rig['sb_quality']=quality;rig['sb_character']=key;rig['sb_mode']=mode;rig['sb_accessory']=ACCESSORY[key];rig['sb_root']=root.name
     root['sb_character_root']=key
     for o in c.root_col.all_objects:
         if o.type=='ARMATURE' and o!=rig: o.hide_set(True);o.hide_render=True
@@ -235,6 +240,7 @@ class SB_PT_panel(bpy.types.Panel):
         l=self.layout;s=context.scene
         l.template_icon_view(s,'sb_character',show_labels=True,scale=4.5,scale_popup=4.0)
         l.prop(s,'sb_character',text='Character');l.label(text=ACCESSORY[s.sb_character])
+        l.prop(s,'sb_quality',text='Geometry')
         l.prop(s,'sb_rigify',text='Generate Rigify for humans')
         l.prop(s,'sb_auto_frame',text='Auto frame after generation')
         l.operator('storybook.generate',icon='ARMATURE_DATA').all_characters=False
@@ -269,11 +275,12 @@ def register():
     studio.load_previews()
     for cls in CLASSES:bpy.utils.register_class(cls)
     bpy.types.Scene.sb_character=EnumProperty(items=studio.character_items)
+    bpy.types.Scene.sb_quality=EnumProperty(items=[('LITE','Lite (faster)','Reduced polygons and consolidated static meshes'),('FULL','Full detail','Original editable parts and detailed materials')],default='LITE')
     bpy.types.Scene.sb_auto_frame=BoolProperty(default=True)
     bpy.types.Scene.sb_in_place=BoolProperty(default=False)
     bpy.types.Scene.sb_rigify=BoolProperty(default=True)
     bpy.types.Scene.sb_motion=EnumProperty(items=motion.clip_items)
 def unregister():
-    for name in ('sb_character','sb_rigify','sb_motion','sb_auto_frame','sb_in_place'):delattr(bpy.types.Scene,name)
+    for name in ('sb_character','sb_rigify','sb_motion','sb_quality','sb_auto_frame','sb_in_place'):delattr(bpy.types.Scene,name)
     for cls in reversed(CLASSES):bpy.utils.unregister_class(cls)
     studio.unload_previews()

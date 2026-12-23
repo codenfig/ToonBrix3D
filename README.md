@@ -1,8 +1,10 @@
-# ToonBrix3D — Storybook Characters v1.2
+# ToonBrix3D — Storybook Characters v1.3
 
 One installable Blender add-on for twelve original stylized procedural characters,
 nine actual Rigify humanoid rigs, three custom anthropomorphic animal rigs, body
 motion retargeting, facial shape keys, separate props and demonstration animations.
+
+**Lite geometry:** default generation mode uses fewer polygons and consolidated static meshes while preserving all rigs and facial controls. Full Detail mode remains available. See validation for measured reductions.
 
 **Studio upgrade:** character thumbnails, auto-framing, clean viewport toggle, six pose/animation presets, in-place motion, facial controls, 20 independently articulated digit bones per humanoid and left-hand prop snap.
 

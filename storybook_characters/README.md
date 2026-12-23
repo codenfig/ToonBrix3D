@@ -1,4 +1,4 @@
-# Storybook Characters / ToonBrix3D v1.2
+# Storybook Characters / ToonBrix3D v1.3
 
 An offline procedural Blender character add-on. It generates editable meshes, materials,
 rigs and accessories in your existing scene; it does not use 3D images as meshes,
@@ -117,3 +117,11 @@ choose **Import Mixamo FBX Motion** and select your local file.
 - Placement-empty selection now resolves its associated character rig.
 - Install/enable the ZIP, use Preferences > Save Preferences if the add-on disappears on restart, and use N > Storybook. For full Rigify controls enable Rigify before generating new humanoids. Blender 4.5.16 v1.1 was confirmed by the user, but v1.2 was tested on 4.3.2 only.
 - Visual changes are incremental: eye color variation and a movable mouth interior. No cinematic-quality resculpt or photorealistic hair/fur is claimed.
+
+## v1.3 Lite geometry (default)
+Generate new characters with **Geometry → Lite (faster)** for lower object and mesh overhead.
+The alternate **Full detail** mode retains the v1.2 mesh resolution, separate editable parts and detailed material nodes.
+Lite reduces primitive/sweep resolutions, garment subdivision, and microtexture nodes. Static parts with the same deform region and collection are combined into one mesh with material slots; parts with modifiers or independent facial controls remain separate.
+Independent held prop roots, digit bones, facial shapes, Rigify/custom FK, and animation retargeting remain available. Umbrella cloth is a single surface without thickness in Lite.
+Lite is a generation setting, not an automatic destructive converter for existing characters. Open a fresh scene or hide the existing cast and regenerate. For the fastest viewport, optionally disable Rigify and use fallback FK, turn off viewport overlays and use Solid shading.
+Measured in two clean Blender 4.3.2 headless sessions, full cast using identical fallback/custom FK options: 1324 → 555 mesh objects; 502884 → 146304 evaluated faces; 432518 → 140598 base vertices; 20.51 → 11.95 seconds generation; compressed .blend 4586744 → 2706852 bytes. Timings are machine-specific, not measured interactive FPS. Rigify overhead remains in both modes when enabled.
