@@ -36,8 +36,8 @@ def palette(key):
     c.boot=c.mat(n+' • boots',(.19,.11,.062) if key!='BOY' else (.65,.26,.018),.35)
     c.sole=c.mat(n+' • rubber',(.03,.04,.045),.5)
     c.button=c.mat(n+' • brass',(.53,.29,.07),.34,.45)
-    c.umb1=c.mat(n+' • teal',(.025,.27,.31),.44)
-    c.umb2=c.mat(n+' • seafoam',(.045,.39,.38),.44)
+    c.umb1=c.mat(n+' • umbrella fabric', (1,.57,.029) if key=='BOY' else (.025,.27,.31),.34)
+    c.umb2=c.mat(n+' • umbrella alternate',(.83,.39,.014) if key=='BOY' else (.045,.39,.38),.38)
     c.metal=c.mat(n+' • steel',(.26,.31,.35),.3,.65)
 
 def ell(name,loc,scale,mat,zone=None,col=None,rot=None):
@@ -287,6 +287,8 @@ def animal(key):
 def build(key):
     palette(key)
     if key=='BOY': c.build_model()
-    elif key in ANIMALS: animal(key);return
+    elif key in ANIMALS: animal(key);from . import art;art.refine(key);return
     else: torso(key);human_face(key)
     accessories(key)
+    from . import art
+    art.refine(key)

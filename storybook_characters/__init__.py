@@ -1,5 +1,5 @@
 """Storybook Characters | one-click original procedural cast."""
-bl_info={"name":"Storybook Characters","author":"ToonBrix3D","version":(1,0,0),"blender":(4,3,0),"location":"3D View > Sidebar > Storybook","description":"Generate twelve rigged storybook characters and retarget body motions","category":"Animation"}
+bl_info={"name":"Storybook Characters","author":"ToonBrix3D","version":(1,1,0),"blender":(4,3,0),"location":"3D View > Sidebar > Storybook","description":"Generate twelve rigged storybook characters and retarget body motions","category":"Animation"}
 import bpy, math
 from mathutils import Vector, Matrix, Quaternion
 from bpy.props import EnumProperty, BoolProperty, StringProperty
@@ -16,11 +16,16 @@ def setup_face(rig, parts):
             prop='sb_blink';name='Blink'
             o.shape_key_add(name='Basis');k=o.shape_key_add(name=name)
             for v in k.data: v.co.z*=.06
+        elif o.name.startswith(('Eyelid upper','Eyelid lower','Upper lash')):
+            prop='sb_blink';name='Blink contour'
+            o.shape_key_add(name='Basis');k=o.shape_key_add(name=name)
+            for v in k.data:
+                w=o.matrix_world@v.co;w.z=1.585+(w.z-1.585)*.08;v.co=o.matrix_world.inverted()@w
         elif o.name.startswith('Beak'):
             prop='sb_smile';name='Beak expression'
             o.shape_key_add(name='Basis');k=o.shape_key_add(name=name)
             for v in k.data: v.co.z*=1.3
-        elif o.name.startswith(('Mouth','Small shy smile')):
+        elif o.name.startswith(('Mouth','Small shy smile','Lower lip')):
             prop='sb_smile';name='Smile'
             o.shape_key_add(name='Basis');k=o.shape_key_add(name=name)
             for v in k.data:

@@ -28,3 +28,12 @@ All meshes are procedural proxies, not final film-quality characters. The protot
 front render was checked for the presence of all 12 characters and requested props.
 Some joins and garment detail intersections may need cleanup. The motion actions are
 editable and body-only. Motion extraction does not redistribute source FBX files.
+
+## v1.1 art-pass regression (Blender 4.3.2)
+* Bulk generation: 12/12 passed. All nine generated Rigify rigs have 222 bones; dog and cat 31, owl 29.
+* Normalized deform weights, blink drivers, wave Action and rest reset: passed on all 12 regenerated characters.
+* Native file saved and reopened: passed. Actual front-view full cast rendered and visually reviewed.
+* All 14 private clip payloads validated. Walking Left Turn produced changing mapped controls for all 12.
+* Rumba Shy Boy hand evaluated mesh displacement: 0.06162 m.
+* ZIP installation, generation of Owl and Boy, Rumba motion button, reset, new hood/backpack/finger geometry, and eyelid contour driver: passed from the installed v1.1 build.
+* New visual assets remain procedural prototypes; no independent finger rig, facial lip sync, realistic groom or cinematic fidelity guarantee.

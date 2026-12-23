@@ -1,8 +1,12 @@
-# ToonBrix3D — Storybook Characters
+# ToonBrix3D — Storybook Characters v1.1
 
 One installable Blender add-on for twelve original stylized procedural characters,
 nine actual Rigify humanoid rigs, three custom anthropomorphic animal rigs, body
 motion retargeting, facial shape keys, separate props and demonstration animations.
+
+**Visual upgrade:** sculpted faces and layered hair, tailored clothing details, visible fingers,
+procedural materials, open hood and leather backpack for Shy Boy, and modeled animal tufts.
+A new generation is required to see the updated meshes. See the [art direction notes](storybook_characters/ART_DIRECTION.md).
 
 ## Install
 Download [dist/storybook_characters.zip](dist/storybook_characters.zip). In Blender 4.3+

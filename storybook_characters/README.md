@@ -1,4 +1,4 @@
-# Storybook Characters / ToonBrix3D v1.0
+# Storybook Characters / ToonBrix3D v1.1
 
 An offline procedural Blender character add-on. It generates editable meshes, materials,
 rigs and accessories in your existing scene; it does not use 3D images as meshes,
@@ -24,11 +24,23 @@ wing segments. All three use custom FK armatures, not Rigify-generated quadruped
 Rigify's standard UI may require trusting its embedded generated script; the add-on's
 own controls are independent of that script.
 
+## Visual refinement (v1.1)
+
+This revision uses the supplied Shy Boy turnaround as an art-direction target. It adds
+sculpted cheek/jaw/nose relief with skin tint, eyelid contours, tapered sculpted hair locks,
+shaped fingers, layered garment details and procedural surface microtexture. Shy Boy
+has an open cloth hood shell with binding, a brown backpack and shoulder straps,
+rectangular flap pockets and a golden umbrella. Animal silhouettes now have modeled tufts
+and feather detail. Human fingers are individually modeled but remain weighted to the
+hand bone, not independent finger controls. The result is a stylized procedural interpretation,
+not an exact or cinematic sculpt of the reference. Existing scene characters are unchanged;
+generate new ones using this version.
+
 ## Cast
 
 | Character | Type | Signature accessory |
 |---|---|---|
-| Shy Boy | Rigify human | Yellow raincoat, independent teal umbrella |
+| Shy Boy | Rigify human | Yellow raincoat, independent golden-yellow umbrella |
 | Knitting Girl | Rigify human | Emissive scarf |
 | Elderly Shopkeeper | Rigify human | Glasses and apron |
 | Lighthouse Keeper | Rigify human | Emissive lantern, cap |
